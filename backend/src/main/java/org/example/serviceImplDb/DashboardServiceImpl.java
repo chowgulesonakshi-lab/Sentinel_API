@@ -21,6 +21,8 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class DashboardServiceImpl implements DashboardService {
+    private static final int DEFAULT_SLOW_RESPONSE_THRESHOLD_MILLIS = 1000;
+
     private final ProjectRepository projectRepository;
     private final ApiServiceRepository apiServiceRepository;
     private final EndpointRepository endpointRepository;
@@ -56,7 +58,10 @@ public class DashboardServiceImpl implements DashboardService {
         response.setLastHealthCheck(ownedMetrics.stream().map(Metrics::getTimeStamp)
                 .filter(java.util.Objects::nonNull).max(LocalDateTime::compareTo).orElse(null));
         List<Alerts> activeAlerts = alertsRepository.findByResolvedFalse().stream()
-                .filter(org.example.security.ResourceOwnership::isCurrentUser).toList();
+                .filter(org.example.security.ResourceOwnership::isCurrentUser)
+                .sorted(Comparator.comparing(Alerts::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
         response.setAlerts(activeAlerts);
         response.setActiveAlerts(activeAlerts.size());
 
@@ -101,19 +106,24 @@ public class DashboardServiceImpl implements DashboardService {
 
             Metrics metrics = metricRepository.findTopByEndpoint_IdOrderByTimeStampDesc(endpoint.getId())
                     .orElse(null);
-            if(metrics!=null){
+            if (metrics != null) {
                 dto.setLatency(metrics.getResponseTime());
                 dto.setStatusCode(metrics.getStatusCode());
-                if(metrics.isSuccess()){
-                    if(metrics.getResponseTime() > 1000) {
+                if (metrics.isSuccess()) {
+                    int slowThreshold = endpoint.getSlowResponseThresholdMillis() != null
+                            && endpoint.getSlowResponseThresholdMillis() > 0
+                            ? endpoint.getSlowResponseThresholdMillis()
+                            : DEFAULT_SLOW_RESPONSE_THRESHOLD_MILLIS;
+                    if (metrics.getResponseTime() != null
+                            && metrics.getResponseTime() > slowThreshold) {
                         dto.setStatus("SLOW");
                     } else {
                         dto.setStatus("HEALTHY");
                     }
-                } else{
+                } else {
                     dto.setStatus("DOWN");
                 }
-            } else{
+            } else {
                 dto.setStatus("UNKNOWN");
             }
             return dto;
