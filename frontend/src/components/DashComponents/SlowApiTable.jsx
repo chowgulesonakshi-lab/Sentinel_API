@@ -1,177 +1,99 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-function SlowApiTable({ metrics }) {
+function SlowApiTable({ health = [] }) {
     const navigate = useNavigate();
-    const [showAll, setShowAll] = useState(false);
 
-    const sortedMetrics = [...metrics].sort(
-        (a, b) => b.responseTime - a.responseTime
-    );
+    const slowEndpoints = health
+        .filter((endpoint) => endpoint.status === "SLOW" && Number.isFinite(Number(endpoint.latency)))
+        .sort((a, b) => Number(b.latency) - Number(a.latency));
 
-    const displayedMetrics = sortedMetrics.slice(0, 5);
-
-    const getResponseColor = (time) => {
-        if (time < 500) {
-            return "text-green-600 dark:text-green-400";
-        }
-
-        if (time < 1000) {
-            return "text-yellow-600 dark:text-yellow-400";
-        }
-
-        return "text-red-600 dark:text-red-400";
-    };
-
-    const getStatusStyle = (status) => {
-        return status === "UP"
-            ? "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400"
-            : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400";
-    };
+    const displayedEndpoints = slowEndpoints.slice(0, 5);
 
     return (
         <div className="
             bg-white dark:bg-slate-900
-            rounded-2xl
-            shadow-sm hover:shadow-md
+            rounded-2xl shadow-sm hover:shadow-md
             border border-slate-200 dark:border-slate-800
-            p-6
-            transition-all duration-300
+            p-6 transition-all duration-300
         ">
-
             <div className="flex justify-between items-center mb-6">
-
                 <div>
-
-                    <h2 className="
-                        text-lg font-semibold
-                        text-slate-800 dark:text-white
-                    ">
+                    <h2 className="text-lg font-semibold text-slate-800 dark:text-white">
                         Top Slow Endpoints
                     </h2>
-
-                    <p className="
-                        mt-1 text-sm
-                        text-slate-500 dark:text-slate-400
-                    ">
-                        Highest response times from the latest health check
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Endpoints exceeding their configured response-time threshold
                     </p>
-
                 </div>
 
-                {sortedMetrics.length > 5 && (
-
+                {slowEndpoints.length > 0 && (
                     <button
                         onClick={() => navigate("/metrics")}
                         className="
-                            text-sm
-                            font-medium
-                            text-blue-600
-                            hover:text-blue-800
-                            dark:text-blue-400
+                            text-sm font-medium text-blue-600
+                            hover:text-blue-800 dark:text-blue-400
                         "
                     >
-                        View All Slow APIs →
+                        View Metrics →
                     </button>
-
                 )}
-
             </div>
 
-            {displayedMetrics.length === 0 ? (
-
+            {displayedEndpoints.length === 0 ? (
                 <p className="text-slate-500 dark:text-slate-400">
-                    No endpoint metrics available.
+                    No endpoints are currently exceeding their response-time threshold.
                 </p>
-
             ) : (
-
                 <div className="overflow-x-auto">
-
                     <table className="w-full">
-
                         <thead>
-
                             <tr className="
                                 border-b border-slate-200 dark:border-slate-700
-                                text-left text-sm
-                                text-slate-500 dark:text-slate-400
+                                text-left text-sm text-slate-500 dark:text-slate-400
                             ">
-
-                                <th className="pb-3">
-                                    Endpoint
-                                </th>
-
-                                <th className="pb-3">
-                                    Response Time
-                                </th>
-
-                                <th className="pb-3">
-                                    Status
-                                </th>
-
+                                <th className="pb-3">Endpoint</th>
+                                <th className="pb-3">Response Time</th>
+                                <th className="pb-3">Status</th>
                             </tr>
-
                         </thead>
-
                         <tbody>
-
-                            {displayedMetrics.map((metric) => (
-
+                            {displayedEndpoints.map((endpoint) => (
                                 <tr
-                                    key={metric.id}
+                                    key={endpoint.id}
                                     className="
                                         border-b border-slate-200 dark:border-slate-700
                                         hover:bg-slate-50 dark:hover:bg-slate-800/60
                                         transition
                                     "
                                 >
-
-                                    <td className="
-                                        py-4
-                                        max-w-xs truncate
-                                        font-medium
-                                        text-slate-700 dark:text-slate-200
-                                    ">
-                                        {metric.endpointUrl}
+                                    <td className="py-4 max-w-xs">
+                                        <p className="truncate font-medium text-slate-700 dark:text-slate-200">
+                                            {endpoint.url}
+                                        </p>
+                                        {endpoint.name && (
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                                {endpoint.name}
+                                            </p>
+                                        )}
                                     </td>
-
-                                    <td className={`
-                                        py-4
-                                        font-semibold
-                                        ${getResponseColor(metric.responseTime)}
-                                    `}>
-                                        {metric.responseTime.toFixed(0)} ms
+                                    <td className="py-4 font-semibold text-amber-600 dark:text-amber-400">
+                                        {Number(endpoint.latency).toFixed(0)} ms
                                     </td>
-
                                     <td className="py-4">
-
-                                        <span
-                                            className={`
-                                                px-3 py-1
-                                                rounded-full
-                                                text-xs
-                                                font-semibold
-                                                ${getStatusStyle(metric.status)}
-                                            `}
-                                        >
-                                            {metric.status}
+                                        <span className="
+                                            px-3 py-1 rounded-full text-xs font-semibold
+                                            bg-amber-100 text-amber-700
+                                            dark:bg-amber-500/20 dark:text-amber-400
+                                        ">
+                                            SLOW
                                         </span>
-
                                     </td>
-
                                 </tr>
-
                             ))}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             )}
-
         </div>
     );
 }
