@@ -2,9 +2,15 @@ import { useNavigate } from "react-router-dom";
 
 function SlowApiTable({ health = [] }) {
     const navigate = useNavigate();
+    const endpoints = Array.isArray(health) ? health : [];
 
-    const slowEndpoints = health
-        .filter((endpoint) => endpoint.status === "SLOW" && Number.isFinite(Number(endpoint.latency)))
+    const slowEndpoints = endpoints
+        .filter((endpoint) =>
+            endpoint?.status?.toUpperCase() === "SLOW"
+            && endpoint.latency !== null
+            && endpoint.latency !== undefined
+            && Number.isFinite(Number(endpoint.latency))
+        )
         .sort((a, b) => Number(b.latency) - Number(a.latency));
 
     const displayedEndpoints = slowEndpoints.slice(0, 5);
@@ -68,7 +74,7 @@ function SlowApiTable({ health = [] }) {
                                 >
                                     <td className="py-4 max-w-xs">
                                         <p className="truncate font-medium text-slate-700 dark:text-slate-200">
-                                            {endpoint.url}
+                                            {endpoint.url || "Unnamed endpoint"}
                                         </p>
                                         {endpoint.name && (
                                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
