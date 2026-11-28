@@ -2,7 +2,18 @@ import { useNavigate } from "react-router-dom";
 
 function AlertsCard({ alerts = [] }) {
     const navigate = useNavigate();
-    const displayedAlerts = alerts.slice(0, 3);
+    const activeAlerts = Array.isArray(alerts) ? alerts : [];
+    const displayedAlerts = activeAlerts.slice(0, 3);
+
+    const formatAlertType = (type) => {
+        if (!type) return "Incident";
+
+        return String(type)
+            .toLowerCase()
+            .split("_")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ");
+    };
 
     const getSeverityStyle = (severity) => {
         switch ((severity || "INFO").toUpperCase()) {
@@ -47,7 +58,7 @@ function AlertsCard({ alerts = [] }) {
                     dark:bg-slate-800 dark:text-slate-300
                     text-sm font-medium
                 ">
-                    {alerts.length}
+                    {activeAlerts.length}
                 </span>
             </div>
 
@@ -70,14 +81,14 @@ function AlertsCard({ alerts = [] }) {
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <p className="font-medium text-slate-800 dark:text-white">
-                                            {alert.type || `Incident #${alert.id}`}
+                                            {formatAlertType(alert.type) || `Incident #${alert.id}`}
                                         </p>
                                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${style.label}`}>
                                             {severity}
                                         </span>
                                     </div>
                                     <p className={`text-sm mt-1 break-words ${style.text}`}>
-                                        {alert.message || alert.description || alert.endpointUrl || "Incident requires attention"}
+                                        {alert.message || alert.endpoint?.url || alert.description || "Incident requires attention"}
                                     </p>
                                 </div>
                             </div>
