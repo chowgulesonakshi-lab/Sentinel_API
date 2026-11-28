@@ -20,17 +20,36 @@ function Dashboard() {
     const [health, setHealth] = useState([]);
 
     const loadDashboard = useCallback(async () => {
-        try {
-            const [dashboardData, metricsData, healthData] = await Promise.all([
-                getDashboard(),
-                getRecentMetrics(),
-                getApiHealth(),
-            ]);
-            setDashboard(dashboardData);
-            setMetrics(metricsData);
-            setHealth(healthData);
-        } catch (error) {
-            console.error("Error loading dashboard:", error);
+        const results = await Promise.allSettled([
+            getDashboard(),
+            getRecentMetrics(),
+            getApiHealth(),
+        ]);
+
+        const [dashboardResult, metricsResult, healthResult] = results;
+
+        if (dashboardResult.status === "fulfilled") {
+            setDashboard(dashboardResult.value);
+        } else {
+            console.error("Error loading dashboard summary:", dashboardResult.reason);
+        }
+
+        if (metricsResult.status === "fulfilled" && Array.isArray(metricsResult.value)) {
+            setMetrics(metricsResult.value);
+        } else {
+            setMetrics([]);
+            if (metricsResult.status === "rejected") {
+                console.error("Error loading recent metrics:", metricsResult.reason);
+            }
+        }
+
+        if (healthResult.status === "fulfilled" && Array.isArray(healthResult.value)) {
+            setHealth(healthResult.value);
+        } else {
+            setHealth([]);
+            if (healthResult.status === "rejected") {
+                console.error("Error loading endpoint health:", healthResult.reason);
+            }
         }
     }, []);
 
