@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class MetricsServiceImpl implements MetricsService {
+    private static final int DEFAULT_SLOW_RESPONSE_THRESHOLD_MILLIS = 1000;
+
     private final MetricRepository metricRepository;
     private final AnomalyDetectionService anomalyDetectionService;
     private MetricsResponseDTO mapToDTO(Metrics metrics) {
@@ -160,6 +162,17 @@ public class MetricsServiceImpl implements MetricsService {
     @Override
     public long getSlowApisCount() {
         return latestOwnedMetrics().stream()
-                .filter(m -> m.getResponseTime() != null && m.getResponseTime() >= 1000).count();
+                .filter(metric -> metric.isSuccess()
+                        && metric.getStatus() == Metrics.HealthStatus.UP
+                        && metric.getResponseTime() != null
+                        && metric.getEndpoint() != null)
+                .filter(metric -> {
+                    Integer configuredThreshold = metric.getEndpoint().getSlowResponseThresholdMillis();
+                    int threshold = configuredThreshold != null && configuredThreshold > 0
+                            ? configuredThreshold
+                            : DEFAULT_SLOW_RESPONSE_THRESHOLD_MILLIS;
+                    return metric.getResponseTime() > threshold;
+                })
+                .count();
     }
 }
