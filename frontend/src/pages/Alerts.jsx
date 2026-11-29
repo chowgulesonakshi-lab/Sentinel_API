@@ -74,7 +74,13 @@ function Alerts() {
     };
 
     const activeAlerts = alerts.filter(alert => !alert.resolved);
-    const resolvedAlerts = alerts.filter(alert => alert.resolved);
+    const resolvedAlerts = alerts
+        .filter((alert) => alert.resolved)
+        .sort((a, b) => {
+            const aTime = new Date(a.resolvedAt || a.createdAt || 0).getTime();
+            const bTime = new Date(b.resolvedAt || b.createdAt || 0).getTime();
+            return bTime - aTime;
+        });
     const displayedAlerts = activeTab === "active" ? activeAlerts : resolvedAlerts;
 
     const analyzeAlert = async (alertId) => {
