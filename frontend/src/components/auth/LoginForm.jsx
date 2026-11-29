@@ -54,7 +54,7 @@ function LoginForm({ setIsLogin }) {
 
             setMessage(
                 serverMessage
-                    ? serverMessage.replace(/^Error:\\s*/, "")
+                    ? serverMessage.replace(/^Error:\s*/, "")
                     : "Unable to sign in. Please check your connection and try again."
             );
         } finally {
