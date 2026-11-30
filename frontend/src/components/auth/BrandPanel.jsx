@@ -1,4 +1,4 @@
-import sentinelLogo from "../../assets/sentinel-logo.png";
+import sentinelLogo from "../../assets/sentinel-logo.webp";
 
 function BrandPanel() {
     return (

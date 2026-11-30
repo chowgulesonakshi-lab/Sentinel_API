@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import {LayoutDashboard, FolderKanban, Layers3, Globe, ChartNoAxesCombined,
     Siren, GitBranch} from "lucide-react";
-import sentinelLogo from "../../assets/sentinel-logo.png";
+import sentinelLogo from "../../assets/sentinel-logo.webp";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 
