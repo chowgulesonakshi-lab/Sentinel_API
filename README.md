@@ -2,8 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18.x-blue.svg)](https://reactjs.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.x-38bdf8.svg)](https://tailwindcss.com/)
+[![React](https://img.shields.io/badge/React-19.x-blue.svg)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.x-38bdf8.svg)](https://tailwindcss.com/)
 [![Ollama](https://img.shields.io/badge/AI-Ollama%20%2F%20Qwen2.5-orange.svg)](https://ollama.ai/)
 
 > **Monitor. Analyze. Optimize.**
@@ -45,6 +45,7 @@ Modern applications rely heavily on interconnected microservices and APIs. A sin
 * **Performance Analytics**: Response-time and health information from recorded checks
 * **Slow API Detection**: Automatically identifies endpoints with response times above 1000 ms
 * **Incident Summary**: Active alert and health-status overview
+* **Live Updates**: Dashboard and metrics data refresh through authenticated server-sent events (SSE)
 * **Dark Mode UI**: Modern dark-themed monitoring interface
 
 ![Dashboard](./screenshots/dashboard.png)
@@ -119,6 +120,7 @@ Modern applications rely heavily on interconnected microservices and APIs. A sin
 * **Root Cause Analysis**: Generates possible causes and recommended actions
 * **Confidence Scoring**: Provides a confidence value for diagnostic insights
 * **Local Model Execution**: Uses Ollama with `qwen2.5:7b` for local AI inference
+* **Fallback Analysis**: Provides deterministic evidence-based analysis when an AI provider is unavailable
 
 ---
 
@@ -126,8 +128,8 @@ Modern applications rely heavily on interconnected microservices and APIs. A sin
 
 ### Frontend
 
-* **Framework**: React 18 with Vite
-* **Styling**: Tailwind CSS
+* **Framework**: React 19 with Vite 8
+* **Styling**: Tailwind CSS 4
 * **HTTP Client**: Axios
 * **Routing**: React Router DOM
 * **Charts**: Recharts
@@ -160,7 +162,7 @@ Modern applications rely heavily on interconnected microservices and APIs. A sin
 ```text
 Sentinel_API/
 ├── backend/                              # Spring Boot Backend Codebase
-│   ├── main/
+│   ├── src/main/
 │   │   ├── java/org/example/
 │   │   │   ├── controller/               # REST API Controllers
 │   │   │   ├── dto/                      # Data Transfer Objects
@@ -189,7 +191,7 @@ Sentinel_API/
 Before running Sentinel API locally, ensure you have installed:
 
 * **Java Development Kit (JDK 21 or later)**: `java -version`
-* **Node.js (v18+) & npm**: `node -v` and `npm -v`
+* **Node.js (v22.12 or later) & npm**: `node -v` and `npm -v`
 * **PostgreSQL Database** (or use the H2 database configuration)
 * **Ollama** (Required for AI Incident Analysis features)
 
@@ -243,17 +245,19 @@ spring:
     password: ${DB_PASSWORD:postgres}
 ```
 
-Run the Spring Boot application using Gradle:
+Run the Spring Boot application from the `backend/` directory:
 
 #### Windows
 
 ```powershell
+cd backend
 .\gradlew.bat bootRun
 ```
 
 #### Linux / macOS
 
 ```bash
+cd backend
 ./gradlew bootRun
 ```
 
@@ -270,13 +274,13 @@ http://localhost:8080
 Navigate to the frontend directory:
 
 ```bash
-cd sentinel-api-frontend
+cd frontend
 ```
 
-Install NPM packages:
+Install the locked dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Start the Vite development server:
